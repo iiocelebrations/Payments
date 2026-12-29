@@ -353,9 +353,12 @@ $('org-title').textContent = CONFIG.orgName;
 $('org-sub').textContent   = CONFIG.tagline;
 document.title = CONFIG.orgName + ' — Registration';
 $('member-hint').textContent = CONFIG.membership.hint;
+// Worded as an acknowledgement, not consent. The lawful basis for this
+// data is performance of a contract (GDPR Art. 6(1)(b)) — you cannot run
+// the registration without it — so asking for consent would imply a right
+// to withdraw it that the association could not actually honour.
 $('consent-text').innerHTML =
-  'I agree that ' + CONFIG.orgName + ' may store my name, email and phone number ' +
-  'to administer my registration and membership. ' +
+  'I have read how ' + CONFIG.orgName + ' handles my details. ' +
   '<a href="' + CONFIG.privacyUrl + '" target="_blank" rel="noopener">Privacy notice</a>';
 
 /* ---------- membership ---------- */
