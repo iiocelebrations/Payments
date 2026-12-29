@@ -55,6 +55,17 @@
   .radio-item .rl { font-weight: 600; }
   .radio-item .rd { font-size: 13px; color: var(--muted); display: block; font-weight: 400; }
 
+  /* --- membership household --- */
+  .household {
+    border: 2px solid var(--accent); background: var(--accent-soft);
+    border-radius: 11px; padding: 12px 14px 14px; margin-top: 10px;
+  }
+  .household-title {
+    display: block; font-size: 13.5px; font-weight: 650; color: var(--accent); margin-bottom: 2px;
+  }
+  .household .count-row { border-top-color: var(--accent-line); }
+  .household .count-row:first-of-type { border-top: 0; }
+
   /* --- events --- */
   .event { border: 2px solid var(--line); border-radius: 11px; margin-bottom: 10px; overflow: hidden; }
   .event.checked { border-color: var(--accent); background: var(--accent-soft); }
@@ -64,6 +75,7 @@
   .event-head input { width: 20px; height: 20px; accent-color: var(--accent); margin-top: 2px; flex-shrink: 0; }
   .event-name { font-weight: 650; font-size: 15.5px; }
   .event-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .event-meta .tba-inline { font-style: italic; opacity: .85; }
   .event-price { font-size: 12.5px; font-weight: 600; margin-top: 5px; color: var(--accent); }
   .event-price.tba { color: var(--muted); font-weight: 500; font-style: italic; }
 
@@ -168,6 +180,7 @@
   <span class="section-label">Membership</span>
   <p class="section-hint" id="member-hint"></p>
   <div class="radio-row" id="member-status"></div>
+  <div id="member-household"></div>
   <span class="err" id="err-status"></span>
 
   <hr class="divider">
@@ -245,8 +258,22 @@ const CONFIG = {
   membership: {
     enabled: true,
     label:   'Annual membership 2027',
-    price:   null,        // null = "amount to be confirmed", no payment taken
-    hint:    'Membership runs for the calendar year and covers your whole household. Members pay lower prices at every event.'
+
+    /* Two ways to charge. Leave both null for "amount to be confirmed".
+
+       ONE FLAT FEE for the whole household:
+         price: 200, pricePerPerson: null
+
+       OR PER PERSON, by age group (this overrides price):
+         price: null,
+         pricePerPerson: { adult: 100, youth: 50, under5: 0 }
+
+       Either way, the household headcount is always collected, so you know
+       how many people each membership covers.                            */
+    price:          null,
+    pricePerPerson: null,
+
+    hint: 'Membership runs for the calendar year and covers your whole household. Members pay lower prices at every event.'
   },
 
   /* ---- AGE GROUPS ----
@@ -257,42 +284,58 @@ const CONFIG = {
     { id: 'under5', label: 'Children', sub: 'under 5',     short: 'Under 5' }
   ],
 
-  /* ---- EVENTS ----
-     prices: null          -> "Price to be announced". The event still takes
-                              registrations and headcounts; nothing is paid.
-     prices: { ... }       -> once you know the price, fill it in like this
-                              and that event becomes payable straight away:
+  /* ================= EVENTS =================
+     Everything except id and name is optional. Anything left as null is
+     shown as "to be announced" and filled in later, one event at a time.
 
-                                prices: {
-                                  adult:  { member: 100, guest: 150 },
-                                  youth:  { member: 50,  guest: 75  },
-                                  under5: { member: 0,   guest: 0   }
-                                }
+     date:    null                 -> "Date to be announced"
+              'Saturday 23 January 2027'
 
-                              price 0 shows as "free" but is still counted.
-                              Omit an age group to not offer it at all.
-     askDiet: true         -> veg / non-veg choice for that event
-     open: false           -> shown but not bookable                        */
+     venue:   ''                   -> nothing shown
+              'Vollsmose Kulturhus'
+
+     prices:  null                 -> "Price to be announced". The event
+                                      still takes registrations and
+                                      headcounts; nothing is charged.
+
+              Once prices are agreed, replace null with this block. Members
+              and non-members are separate numbers on every line, and each
+              age group has its own pair — change any of the six freely:
+
+                prices: {
+                  adult:  { member: 100, guest: 150 },   // 18 and over
+                  youth:  { member:  50, guest:  75 },   // 5 to 17
+                  under5: { member:   0, guest:   0 }    // under 5
+                }
+
+              "member" is what members pay, "guest" what everyone else pays.
+              0 shows as "free" but those people are still counted.
+              Delete a whole age group line to not offer it at that event.
+              That event becomes payable the moment you save this.
+
+     askDiet: true                 -> veg / non-veg choice for that event
+     open:    false                -> shown but not bookable
+     ========================================== */
   events: [
-    { id: 'republic27',    name: 'Republic Day',              date: 'Saturday 23 January 2027',
+    { id: 'republic27',     name: 'Republic Day',              date: null,
       venue: '', prices: null, askDiet: true,  open: true },
 
-    { id: 'holi27',        name: 'Holi',                      date: 'Saturday 20 March 2027',
+    { id: 'holi27',         name: 'Holi',                      date: null,
       venue: '', prices: null, askDiet: true,  open: true },
 
-    { id: 'ramnavmi27',    name: 'Ram Navmi',                 date: 'Saturday 17 April 2027',
+    { id: 'ramnavmi27',     name: 'Ram Navmi',                 date: null,
       venue: '', prices: null, askDiet: false, open: true },
 
-    { id: 'independence27', name: 'Independence Day',         date: 'Sunday 15 August 2027',
+    { id: 'independence27', name: 'Independence Day',          date: null,
       venue: '', prices: null, askDiet: true,  open: true },
 
-    { id: 'ganesh27',      name: 'Ganesh Chaturthi',          date: 'Saturday 4 September 2027',
+    { id: 'ganesh27',       name: 'Ganesh Chaturthi',          date: null,
       venue: '', prices: null, askDiet: false, open: true },
 
-    { id: 'navratri27',    name: 'Navratri & Gandhi Jayanti', date: 'Saturday 2 October 2027',
+    { id: 'navratri27',     name: 'Navratri & Gandhi Jayanti', date: null,
       venue: '', prices: null, askDiet: false, open: true },
 
-    { id: 'diwali27',      name: 'Diwali',                    date: 'Saturday 30 October 2027',
+    { id: 'diwali27',       name: 'Diwali',                    date: null,
       venue: '', prices: null, askDiet: true,  open: true }
   ]
 };
@@ -320,14 +363,20 @@ const kr  = n => n === 0 ? 'free' : krn(n);
 /* ---------- state ---------- */
 const state = {
   status: null,                        // 'member' | 'joining' | 'guest'
+  household: {},                       // bandId -> n, who the membership covers
   events: {},                          // id -> { counts: {bandId:n}, diet }
   get isMember() { return this.status === 'member' || this.status === 'joining'; }
 };
+CONFIG.ageBands.forEach(b => { state.household[b.id] = 0; });
 CONFIG.events.forEach(ev => {
   const counts = {};
   bandsFor(ev).forEach(b => { counts[b.id] = 0; });
   state.events[ev.id] = { counts, diet: 'veg' };
 });
+
+function householdCount() {
+  return Object.values(state.household).reduce((s, n) => s + n, 0);
+}
 
 let order = null;
 
@@ -362,9 +411,12 @@ $('consent-text').innerHTML =
   '<a href="' + CONFIG.privacyUrl + '" target="_blank" rel="noopener">Privacy notice</a>';
 
 /* ---------- membership ---------- */
-const memberPriceText = CONFIG.membership.price === null
-  ? CONFIG.membership.label + ' — we will confirm the amount and how to pay.'
-  : CONFIG.membership.label + ' — ' + kr(CONFIG.membership.price) + ', added to your total.';
+const memberPriceText = (() => {
+  const m = CONFIG.membership;
+  if (m.pricePerPerson) return m.label + ' — charged per person, see below.';
+  if (m.price === null) return m.label + ' — we will confirm the amount and how to pay.';
+  return m.label + ' — ' + kr(m.price) + ', added to your total.';
+})();
 
 const STATUS_OPTIONS = [
   { v: 'member',  l: 'I am already a member',       d: 'We will check this against the member list.' },
@@ -383,6 +435,16 @@ STATUS_OPTIONS.forEach(opt => {
     state.status = opt.v;
     document.querySelectorAll('#member-status .radio-item').forEach(el => el.classList.remove('checked'));
     label.classList.add('checked');
+
+    // Joining opens the household headcount, starting at one adult.
+    if (opt.v === 'joining' && householdCount() === 0) {
+      state.household[CONFIG.ageBands[0].id] = 1;
+    }
+    if (opt.v !== 'joining') {
+      CONFIG.ageBands.forEach(b => { state.household[b.id] = 0; });
+    }
+
+    renderMembership();
     renderEvents();
     renderTotal();
   });
@@ -392,6 +454,33 @@ STATUS_OPTIONS.forEach(opt => {
   label.append(input, span);
   $('member-status').appendChild(label);
 });
+
+/* ---------- household, shown only when joining ---------- */
+function renderMembership() {
+  const box = $('member-household');
+  box.innerHTML = '';
+
+  if (state.status !== 'joining') return;
+
+  const per = CONFIG.membership.pricePerPerson;
+
+  const panel = document.createElement('div');
+  panel.className = 'household';
+  panel.innerHTML = '<span class="household-title">Who does this membership cover?</span>';
+
+  CONFIG.ageBands.forEach(b => {
+    const unit = per ? per[b.id] : null;
+    const sub  = b.sub + (unit === null || unit === undefined
+                            ? ''
+                            : ' · ' + kr(unit) + (unit ? ' each' : ''));
+    panel.appendChild(stepper(b.label, sub, state.household[b.id], 0, 30, v => {
+      state.household[b.id] = v;
+      renderMembership(); renderTotal();
+    }));
+  });
+
+  box.appendChild(panel);
+}
 
 /* ---------- events ---------- */
 function renderEvents() {
@@ -427,10 +516,14 @@ function renderEvents() {
       priceTxt = bandsFor(ev).map(b => b.short + ' ' + kr(priceFor(ev, b.id))).join(' · ');
     }
 
+    // Date and venue are both optional until they are confirmed.
+    const meta = [ev.date || '<span class="tba-inline">Date to be announced</span>'];
+    if (ev.venue) meta.push(ev.venue);
+
     const info = document.createElement('div');
     info.innerHTML =
       '<div class="event-name">' + ev.name + (ev.open ? '' : ' — closed') + '</div>' +
-      '<div class="event-meta">' + ev.date + (ev.venue ? ' · ' + ev.venue : '') + '</div>' +
+      '<div class="event-meta">' + meta.join(' · ') + '</div>' +
       '<div class="' + priceCls + '">' + priceTxt + '</div>';
 
     head.append(cb, info);
@@ -507,11 +600,27 @@ function peopleText(ev) {
     .join(', ');
 }
 
+function householdText() {
+  return CONFIG.ageBands
+    .filter(b => state.household[b.id] > 0)
+    .map(b => state.household[b.id] + ' × ' + b.short)
+    .join(', ');
+}
+
 function computeLines() {
   const lines = [];
 
   if (state.status === 'joining' && CONFIG.membership.enabled) {
-    lines.push({ label: CONFIG.membership.label, amount: CONFIG.membership.price });
+    const m   = CONFIG.membership;
+    const per = m.pricePerPerson;
+
+    // Per-person pricing wins if it is set; otherwise the flat fee; otherwise
+    // null, meaning the amount has not been decided yet.
+    const amount = per
+      ? CONFIG.ageBands.reduce((s, b) => s + state.household[b.id] * (per[b.id] || 0), 0)
+      : m.price;
+
+    lines.push({ label: m.label, detail: householdText(), amount });
   }
 
   CONFIG.events.forEach(ev => {
@@ -590,7 +699,11 @@ function validate() {
   if (phone.replace(/\D/g, '').length < 8) {
     $('err-phone').textContent = 'Please enter a valid phone number.'; ok = false;
   }
-  if (!state.status) { $('err-status').textContent = 'Please choose one.'; ok = false; }
+  if (!state.status) {
+    $('err-status').textContent = 'Please choose one.'; ok = false;
+  } else if (state.status === 'joining' && householdCount() === 0) {
+    $('err-status').textContent = 'Please say how many people the membership covers.'; ok = false;
+  }
 
   const lines = computeLines();
   if (!lines.length) {
@@ -615,6 +728,8 @@ function showSummary() {
     name: v.name, email: v.email, phone: v.phone,
     status: state.status,
     joiningMembership: state.status === 'joining',
+    household: state.status === 'joining' ? { ...state.household } : null,
+    householdSize: state.status === 'joining' ? householdCount() : null,
     events: CONFIG.events
       .filter(ev => headcount(ev) > 0)
       .map(ev => ({
@@ -708,6 +823,7 @@ $('back-btn').addEventListener('click', () => {
 });
 
 /* ---------- boot ---------- */
+renderMembership();
 renderEvents();
 renderTotal();
 </script>

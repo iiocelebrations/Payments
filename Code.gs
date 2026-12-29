@@ -42,8 +42,9 @@ const SHEET_ATT = 'Attendees';       // one row per event per registration
 
 const HEADERS_REG = [
   'Received', 'Ref', 'Name', 'Email', 'Phone',
-  'Member status', 'Joining membership', 'Total (kr.)',
-  'Paid', 'Amount received', 'Notes'
+  'Member status', 'Joining membership',
+  'Household adults', 'Household 5-17', 'Household under 5', 'Household total',
+  'Total (kr.)', 'Paid', 'Amount received', 'Notes'
 ];
 
 const HEADERS_ATT = [
@@ -109,6 +110,11 @@ function doPost(e) {
     }[d.status] || d.status || '';
 
     /* --- one row in Registrations --- */
+    // Household columns are only meaningful for someone joining; they stay
+    // blank for existing members and guests rather than showing a stray 0.
+    const hh = d.household || {};
+    const joining = !!d.joiningMembership;
+
     reg.appendRow([
       received,
       d.ref   || '',
@@ -116,7 +122,11 @@ function doPost(e) {
       d.email || '',
       d.phone || '',
       statusText,
-      d.joiningMembership ? 'YES' : '',
+      joining ? 'YES' : '',
+      joining ? (Number(hh.adult)  || 0) : '',
+      joining ? (Number(hh.youth)  || 0) : '',
+      joining ? (Number(hh.under5) || 0) : '',
+      joining ? (Number(d.householdSize) || 0) : '',
       Number(d.total) || 0,
       '',          // Paid — filled in at reconciliation
       '',          // Amount received
