@@ -679,10 +679,19 @@ function renderTotal() {
 }
 
 /* ---------- reference ---------- */
+/* Five characters from a 32-letter alphabet = ~33 million combinations.
+   Four would have been about a million, which sounds like plenty but by the
+   birthday problem gives roughly a 1-in-10 chance of a repeat across a few
+   hundred registrations — and a repeated reference is the one thing that
+   breaks payment matching. The backend also flags any duplicate it sees.
+   I, O, 0 and 1 are left out so nobody misreads a code over the phone. */
 function makeRef() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no I/O/0/1 — readable aloud
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const buf = new Uint32Array(5);
+  (window.crypto || window.msCrypto).getRandomValues(buf);
+
   let s = '';
-  for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  for (let i = 0; i < 5; i++) s += chars[buf[i] % chars.length];
   return CONFIG.refPrefix + '-' + s;
 }
 

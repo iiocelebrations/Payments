@@ -31,8 +31,10 @@
  * ---------------------------------------------------------------------
  * SETUP (once):
  *
- *  1. sheets.google.com -> Blank spreadsheet. Name it.
- *  2. Extensions -> Apps Script. Delete what is there, paste this file in.
+ *  1. sheets.google.com -> Blank spreadsheet. Name it. Copy its ID out of
+ *     the address bar and paste it into SHEET_ID below.
+ *  2. script.google.com -> New project. Delete what is there, paste this
+ *     file in. Rename the project to something like "IIO registrations".
  *  3. Save, then pick "setup" in the function dropdown and click Run.
  *     Approve the permissions (the "Google hasn't verified this app"
  *     warning is normal for your own script: Advanced -> Go to ... -> Allow).
@@ -49,9 +51,31 @@
  *  -> Version: New version -> Deploy. Just saving does NOT update the live URL.
  */
 
+/* ======================================================================
+   YOUR SPREADSHEET ID — paste it here before doing anything else.
+
+   Open your Google Sheet and look at the address bar:
+
+     https://docs.google.com/spreadsheets/d/1a2B3cD4eFgHiJkLmN0pQrStUv/edit
+                                            ^------- this part -------^
+
+   Copy everything between /d/ and /edit and paste it between the quotes.
+   ====================================================================== */
+const SHEET_ID = '1vLEK9DzfFaqdLXc5GUaalR6zAf14jYCOTbw2on3Tp04';
+/* ====================================================================== */
+
 const SHEET_REG    = 'Registrations';
 const SHEET_PEOPLE = 'People';
 // Event tabs are named after the event itself and made on demand.
+
+/** The spreadsheet this script writes to.
+ *  A standalone script has no "active" spreadsheet, so it is opened by ID. */
+function ss_() {
+  if (!SHEET_ID) {
+    throw new Error('SHEET_ID is empty — paste your spreadsheet ID at the top of this file.');
+  }
+  return SpreadsheetApp.openById(SHEET_ID);
+}
 
 const HEADERS_REG = [
   'Received', 'Ref', 'Name', 'Email', 'Phone',
@@ -83,7 +107,7 @@ const P_EMAIL = 1, P_NAME = 2, P_PHONE = 3, P_MEMBER = 4, P_JOINED = 5,
 /** Run this once from the editor to create the two standing sheets.
  *  Event tabs appear by themselves as registrations come in. */
 function setup() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   ensureSheet_(ss, SHEET_REG,    HEADERS_REG);
   ensureSheet_(ss, SHEET_PEOPLE, HEADERS_PEOPLE);
 
@@ -124,7 +148,7 @@ function doPost(e) {
     }
 
     const d  = JSON.parse(e.postData.contents);
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = ss_();
     const received = new Date();
 
     writeRegistration_(ss, d, received);
@@ -137,7 +161,7 @@ function doPost(e) {
     // Never lose a registration to a bug: park the raw payload so it can be
     // recovered by hand.
     try {
-      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      const ss = ss_();
       const errs = ss.getSheetByName('Errors') || ss.insertSheet('Errors');
       errs.appendRow([new Date(), String(err), e && e.postData ? e.postData.contents : '']);
     } catch (ignored) {}
@@ -155,6 +179,14 @@ function writeRegistration_(ss, d, received) {
   const hh = d.household || {};
   const joining = !!d.joiningMembership;
 
+  // References are random, so a repeat is unlikely but not impossible. If one
+  // ever happens, say so loudly in Notes rather than letting two people share
+  // a reference quietly — that is what would make a payment unmatchable.
+  const note = refAlreadyUsed_(sh, d.ref)
+    ? 'DUPLICATE REFERENCE — another registration already uses ' + d.ref +
+      '. Check both before matching any payment.'
+    : '';
+
   sh.appendRow([
     received,
     d.ref   || '',
@@ -170,8 +202,21 @@ function writeRegistration_(ss, d, received) {
     Number(d.total) || 0,
     '',   // Paid — you fill this in at reconciliation
     '',   // Amount received
-    ''    // Notes
+    note
   ]);
+}
+
+/** Has this reference been used by an earlier registration? */
+function refAlreadyUsed_(sh, ref) {
+  if (!ref) return false;
+  const last = sh.getLastRow();
+  if (last < 2) return false;
+
+  const refs = sh.getRange(2, 2, last - 1, 1).getValues();   // column B = Ref
+  for (let i = 0; i < refs.length; i++) {
+    if (String(refs[i][0]).trim() === String(ref).trim()) return true;
+  }
+  return false;
 }
 
 /* ---------- 2. one tab per event ----------
