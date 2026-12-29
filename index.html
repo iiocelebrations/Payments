@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indians in Odense — Registration</title>
+<meta name="claude:search" content="Event registration and membership sign-up form for a local community association. Visitors enter contact details, choose whether they are a member, joining, or a guest, then pick events and the number of people in each age band — adults, children 5 to 17, and children under 5. Events whose price is not yet set simply take the registration; where a price exists the total is paid with MobilePay.">
+<style>
+  :root {
+    --accent: #c2410c;
+    --accent-soft: #fff1e8;
+    --accent-line: #f0b48c;
+    --mp: #5b2d8e;
+    --ink: #1f2024;
+    --muted: #6b6f76;
+    --line: #e3e5e9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: #f4f5f7; color: var(--ink);
+    display: flex; justify-content: center; align-items: flex-start;
+    min-height: 100vh; padding: 20px 16px 60px; line-height: 1.5;
+  }
+  .card {
+    background: #fff; border-radius: 14px; padding: 28px;
+    max-width: 480px; width: 100%;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.07);
+  }
+  header { text-align: center; margin-bottom: 26px; }
+  header h1 { font-size: 21px; letter-spacing: -.01em; }
+  header p { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+  .field-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #3a3d43; }
+  input[type=text], input[type=email], input[type=tel] {
+    width: 100%; padding: 11px 12px; border: 1px solid #ccd0d6;
+    border-radius: 9px; font-size: 16px; font-family: inherit; background: #fff;
+  }
+  input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  .err { color: #be123c; font-size: 13px; min-height: 17px; display: block; margin: 3px 0 8px; }
+
+  hr.divider { border: 0; border-top: 1px solid var(--line); margin: 22px 0 20px; }
+  .section-label { font-size: 13px; font-weight: 700; color: #3a3d43; display: block; margin-bottom: 4px;
+                   text-transform: uppercase; letter-spacing: .04em; }
+  .section-hint { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+
+  /* --- membership --- */
+  .radio-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+  .radio-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px;
+    border: 2px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 15px;
+  }
+  .radio-item.checked { border-color: var(--accent); background: var(--accent-soft); }
+  .radio-item input { width: 19px; height: 19px; accent-color: var(--accent); margin-top: 1px; flex-shrink: 0; }
+  .radio-item .rl { font-weight: 600; }
+  .radio-item .rd { font-size: 13px; color: var(--muted); display: block; font-weight: 400; }
+
+  /* --- events --- */
+  .event { border: 2px solid var(--line); border-radius: 11px; margin-bottom: 10px; overflow: hidden; }
+  .event.checked { border-color: var(--accent); background: var(--accent-soft); }
+  .event.closed { opacity: .55; }
+  .event-head { display: flex; align-items: flex-start; gap: 11px; padding: 14px; cursor: pointer; }
+  .event.closed .event-head { cursor: not-allowed; }
+  .event-head input { width: 20px; height: 20px; accent-color: var(--accent); margin-top: 2px; flex-shrink: 0; }
+  .event-name { font-weight: 650; font-size: 15.5px; }
+  .event-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .event-price { font-size: 12.5px; font-weight: 600; margin-top: 5px; color: var(--accent); }
+  .event-price.tba { color: var(--muted); font-weight: 500; font-style: italic; }
+
+  .event-body { display: none; padding: 2px 14px 14px 45px; }
+  .event.checked .event-body { display: block; }
+
+  .count-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 0; border-top: 1px solid var(--accent-line);
+  }
+  .count-label { font-size: 14px; font-weight: 550; }
+  .count-label small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 400; }
+  .stepper { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .stepper button {
+    width: 33px; height: 33px; border: 1px solid #c9ccd2; background: #fff;
+    border-radius: 8px; font-size: 18px; line-height: 1; cursor: pointer; color: var(--ink);
+  }
+  .stepper button:disabled { opacity: .35; cursor: not-allowed; }
+  .stepper .val { min-width: 26px; text-align: center; font-weight: 650; font-size: 15px; }
+
+  /* --- diet --- */
+  .diet { display: flex; gap: 8px; margin-top: 12px; }
+  .diet label {
+    flex: 1; text-align: center; padding: 9px 6px; border: 2px solid var(--line);
+    border-radius: 9px; font-size: 13.5px; cursor: pointer; background: #fff;
+  }
+  .diet label.checked { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .diet input { position: absolute; opacity: 0; pointer-events: none; }
+
+  /* --- totals --- */
+  .total-box { background: #f4f5f7; border-radius: 11px; padding: 15px; margin: 18px 0; font-size: 15px; }
+  .total-line { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; color: #42454b; }
+  .total-line small { color: var(--muted); }
+  .total-line .tba { color: var(--muted); font-style: italic; font-size: 13.5px; }
+  .total-line.grand {
+    border-top: 1px solid #d5d8dd; margin-top: 9px; padding-top: 11px;
+    font-size: 19px; font-weight: 700; color: var(--ink);
+  }
+  .tba-note { font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+
+  .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: #42454b; margin-bottom: 4px; }
+  .consent input { width: 18px; height: 18px; accent-color: var(--accent); margin-top: 2px; flex-shrink: 0; }
+  .consent a { color: var(--accent); }
+
+  .btn { width: 100%; padding: 15px; border: 0; border-radius: 10px;
+         font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-ghost { background: #eef0f2; color: #3a3d43; margin-top: 10px; font-weight: 600; font-size: 15px; }
+  .mp-btn {
+    display: block; width: 100%; padding: 17px; background: var(--mp); color: #fff;
+    border-radius: 10px; font-size: 17px; font-weight: 700; text-align: center;
+    text-decoration: none; margin-bottom: 8px;
+  }
+  .note { font-size: 12.5px; color: var(--muted); text-align: center; margin-bottom: 14px; }
+
+  /* --- summary --- */
+  #summary { display: none; }
+  .sum-box { background: #f9fafb; border: 1px solid var(--line); border-radius: 11px; padding: 16px; margin-bottom: 18px; }
+  .sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 14.5px; }
+  .sum-row .k { color: var(--muted); }
+  .sum-row .v { text-align: right; font-weight: 550; }
+  .ref-box { text-align: center; margin: 16px 0 4px; }
+  .ref {
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 22px; font-weight: 700;
+    letter-spacing: 1.5px; background: var(--accent-soft); color: var(--accent);
+    padding: 10px 16px; border-radius: 9px; display: inline-block; border: 1px dashed var(--accent-line);
+  }
+  .ref-hint { font-size: 12.5px; color: var(--muted); margin-top: 7px; }
+  #pay-block, #nopay-block { display: none; }
+  .nopay {
+    background: var(--accent-soft); border: 1px solid var(--accent-line);
+    border-radius: 11px; padding: 16px; font-size: 14.5px; color: #6b3410;
+    text-align: center; margin-bottom: 8px;
+  }
+  .nopay strong { display: block; font-size: 16px; margin-bottom: 5px; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="card">
+
+<!-- ================= STEP 1 : FORM ================= -->
+<div id="form-section">
+  <header>
+    <h1 id="org-title">Indians in Odense</h1>
+    <p id="org-sub">Event registration &amp; membership</p>
+  </header>
+
+  <label class="field-label" for="name">Full name</label>
+  <input type="text" id="name" autocomplete="name" placeholder="Your name">
+  <span class="err" id="err-name"></span>
+
+  <label class="field-label" for="email">Email</label>
+  <input type="email" id="email" autocomplete="email" placeholder="you@example.com">
+  <span class="err" id="err-email"></span>
+
+  <label class="field-label" for="phone">Phone</label>
+  <input type="tel" id="phone" autocomplete="tel" placeholder="e.g. 12 34 56 78">
+  <span class="err" id="err-phone"></span>
+
+  <hr class="divider">
+
+  <span class="section-label">Membership</span>
+  <p class="section-hint" id="member-hint"></p>
+  <div class="radio-row" id="member-status"></div>
+  <span class="err" id="err-status"></span>
+
+  <hr class="divider">
+
+  <span class="section-label">Events</span>
+  <p class="section-hint">Tick an event, then set how many people are coming in each age group.</p>
+  <div id="event-list"></div>
+  <span class="err" id="err-events"></span>
+
+  <div class="total-box" id="total-box"></div>
+
+  <label class="consent">
+    <input type="checkbox" id="consent">
+    <span id="consent-text"></span>
+  </label>
+  <span class="err" id="err-consent"></span>
+
+  <button class="btn btn-primary" id="continue-btn">Continue →</button>
+</div>
+
+<!-- ================= STEP 2 : SUMMARY ================= -->
+<div id="summary">
+  <header>
+    <h1 id="sum-title">Almost done</h1>
+    <p id="sum-sub">Check your details below.</p>
+  </header>
+
+  <div class="sum-box" id="sum-box"></div>
+
+  <div class="ref-box">
+    <span class="ref" id="s-ref"></span>
+    <p class="ref-hint" id="ref-hint"></p>
+  </div>
+
+  <!-- shown when there is something to pay now -->
+  <div id="pay-block">
+    <div class="total-box">
+      <div class="total-line grand"><span>Total to pay</span><span id="s-total"></span></div>
+    </div>
+    <a class="mp-btn" id="mp-link" href="#" rel="noopener">Pay with MobilePay</a>
+    <p class="note">Please check the amount in MobilePay before you swipe.</p>
+  </div>
+
+  <!-- shown when nothing is payable yet -->
+  <div id="nopay-block">
+    <div class="nopay" id="nopay-text"></div>
+  </div>
+
+  <button class="btn btn-ghost" id="back-btn">← Back and edit</button>
+</div>
+
+</div>
+
+<script>
+/* ======================================================================
+   CONFIG — the only part you edit.
+   ====================================================================== */
+const CONFIG = {
+
+  orgName:   'Indians in Odense',
+  tagline:   'Event registration & membership',
+
+  // Vipps MobilePay number (5–6 digits).
+  mpNumber:  '29825',
+
+  // Prefix for references, e.g. IIO-7K3M
+  refPrefix: 'IIO',
+
+  // Where registrations are recorded — the Apps Script web app URL.
+  // LEAVE EMPTY AND NOTHING IS SAVED ANYWHERE.
+  submitUrl: '',
+
+  privacyUrl: 'privacy.html',
+
+  membership: {
+    enabled: true,
+    label:   'Annual membership 2027',
+    price:   null,        // null = "amount to be confirmed", no payment taken
+    hint:    'Membership runs for the calendar year and covers your whole household. Members pay lower prices at every event.'
+  },
+
+  /* ---- AGE GROUPS ----
+     Same for every event. Order here is the order shown on screen. */
+  ageBands: [
+    { id: 'adult',  label: 'Adults',   sub: '18 and over', short: 'Adults'  },
+    { id: 'youth',  label: 'Children', sub: '5 to 17',     short: '5–17'    },
+    { id: 'under5', label: 'Children', sub: 'under 5',     short: 'Under 5' }
+  ],
+
+  /* ---- EVENTS ----
+     prices: null          -> "Price to be announced". The event still takes
+                              registrations and headcounts; nothing is paid.
+     prices: { ... }       -> once you know the price, fill it in like this
+                              and that event becomes payable straight away:
+
+                                prices: {
+                                  adult:  { member: 100, guest: 150 },
+                                  youth:  { member: 50,  guest: 75  },
+                                  under5: { member: 0,   guest: 0   }
+                                }
+
+                              price 0 shows as "free" but is still counted.
+                              Omit an age group to not offer it at all.
+     askDiet: true         -> veg / non-veg choice for that event
+     open: false           -> shown but not bookable                        */
+  events: [
+    { id: 'republic27',    name: 'Republic Day',              date: 'Saturday 23 January 2027',
+      venue: '', prices: null, askDiet: true,  open: true },
+
+    { id: 'holi27',        name: 'Holi',                      date: 'Saturday 20 March 2027',
+      venue: '', prices: null, askDiet: true,  open: true },
+
+    { id: 'ramnavmi27',    name: 'Ram Navmi',                 date: 'Saturday 17 April 2027',
+      venue: '', prices: null, askDiet: false, open: true },
+
+    { id: 'independence27', name: 'Independence Day',         date: 'Sunday 15 August 2027',
+      venue: '', prices: null, askDiet: true,  open: true },
+
+    { id: 'ganesh27',      name: 'Ganesh Chaturthi',          date: 'Saturday 4 September 2027',
+      venue: '', prices: null, askDiet: false, open: true },
+
+    { id: 'navratri27',    name: 'Navratri & Gandhi Jayanti', date: 'Saturday 2 October 2027',
+      venue: '', prices: null, askDiet: false, open: true },
+
+    { id: 'diwali27',      name: 'Diwali',                    date: 'Saturday 30 October 2027',
+      venue: '', prices: null, askDiet: true,  open: true }
+  ]
+};
+/* ====================================================================== */
+
+/* MobilePay payment link.
+   Base URL confirmed against MobilePay's own QR codes.
+   lock=1 locks the comment so the payer cannot change the reference.
+   amount uses a DOT decimal separator; comment capped at 60 chars. */
+const MP_BASE = 'https://qr.mobilepay.dk/paymentlink';
+
+function buildPaymentLink(amount, comment) {
+  return MP_BASE + '?' + new URLSearchParams({
+    phone:   CONFIG.mpNumber,
+    amount:  String(amount),
+    comment: comment.slice(0, 60),
+    lock:    '1'
+  }).toString();
+}
+
+const $   = id => document.getElementById(id);
+const krn = n => n.toLocaleString('da-DK') + ' kr.';
+const kr  = n => n === 0 ? 'free' : krn(n);
+
+/* ---------- state ---------- */
+const state = {
+  status: null,                        // 'member' | 'joining' | 'guest'
+  events: {},                          // id -> { counts: {bandId:n}, diet }
+  get isMember() { return this.status === 'member' || this.status === 'joining'; }
+};
+CONFIG.events.forEach(ev => {
+  const counts = {};
+  bandsFor(ev).forEach(b => { counts[b.id] = 0; });
+  state.events[ev.id] = { counts, diet: 'veg' };
+});
+
+let order = null;
+
+/* ---------- helpers ---------- */
+// With no prices set we do not know which groups apply, so offer them all.
+function bandsFor(ev) {
+  return ev.prices ? CONFIG.ageBands.filter(b => ev.prices[b.id]) : CONFIG.ageBands;
+}
+// Returns a number, or null when the price is not known yet.
+function priceFor(ev, id) {
+  if (!ev.prices) return null;
+  const band = ev.prices[id];
+  if (!band) return null;
+  return state.isMember ? band.member : band.guest;
+}
+function headcount(ev) {
+  return Object.values(state.events[ev.id].counts).reduce((s, n) => s + n, 0);
+}
+function eventPriced(ev) { return !!ev.prices; }
+
+/* ---------- static copy ---------- */
+$('org-title').textContent = CONFIG.orgName;
+$('org-sub').textContent   = CONFIG.tagline;
+document.title = CONFIG.orgName + ' — Registration';
+$('member-hint').textContent = CONFIG.membership.hint;
+$('consent-text').innerHTML =
+  'I agree that ' + CONFIG.orgName + ' may store my name, email and phone number ' +
+  'to administer my registration and membership. ' +
+  '<a href="' + CONFIG.privacyUrl + '" target="_blank" rel="noopener">Privacy notice</a>';
+
+/* ---------- membership ---------- */
+const memberPriceText = CONFIG.membership.price === null
+  ? CONFIG.membership.label + ' — we will confirm the amount and how to pay.'
+  : CONFIG.membership.label + ' — ' + kr(CONFIG.membership.price) + ', added to your total.';
+
+const STATUS_OPTIONS = [
+  { v: 'member',  l: 'I am already a member',       d: 'We will check this against the member list.' },
+  { v: 'joining', l: 'I want to join as a member',  d: memberPriceText },
+  { v: 'guest',   l: 'Not a member, just attending', d: 'You can join any time.' }
+];
+
+STATUS_OPTIONS.forEach(opt => {
+  if (opt.v === 'joining' && !CONFIG.membership.enabled) return;
+  const label = document.createElement('label');
+  label.className = 'radio-item';
+
+  const input = document.createElement('input');
+  input.type = 'radio'; input.name = 'status'; input.value = opt.v;
+  input.addEventListener('change', () => {
+    state.status = opt.v;
+    document.querySelectorAll('#member-status .radio-item').forEach(el => el.classList.remove('checked'));
+    label.classList.add('checked');
+    renderEvents();
+    renderTotal();
+  });
+
+  const span = document.createElement('span');
+  span.innerHTML = '<span class="rl">' + opt.l + '</span><small class="rd">' + opt.d + '</small>';
+  label.append(input, span);
+  $('member-status').appendChild(label);
+});
+
+/* ---------- events ---------- */
+function renderEvents() {
+  const list = $('event-list');
+  list.innerHTML = '';
+
+  CONFIG.events.forEach(ev => {
+    const sel = state.events[ev.id];
+    const picked = headcount(ev) > 0;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'event' + (picked ? ' checked' : '') + (ev.open ? '' : ' closed');
+
+    /* --- head --- */
+    const head = document.createElement('label');
+    head.className = 'event-head';
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.checked = picked; cb.disabled = !ev.open;
+    cb.addEventListener('change', () => {
+      const bands = bandsFor(ev);
+      bands.forEach(b => { sel.counts[b.id] = 0; });
+      if (cb.checked && bands.length) sel.counts[bands[0].id] = 1;   // default: 1 adult
+      renderEvents(); renderTotal();
+    });
+
+    let priceTxt, priceCls = 'event-price';
+    if (!eventPriced(ev)) {
+      priceTxt = 'Price to be announced'; priceCls += ' tba';
+    } else if (!state.status) {
+      priceTxt = 'Choose membership above to see prices'; priceCls += ' tba';
+    } else {
+      priceTxt = bandsFor(ev).map(b => b.short + ' ' + kr(priceFor(ev, b.id))).join(' · ');
+    }
+
+    const info = document.createElement('div');
+    info.innerHTML =
+      '<div class="event-name">' + ev.name + (ev.open ? '' : ' — closed') + '</div>' +
+      '<div class="event-meta">' + ev.date + (ev.venue ? ' · ' + ev.venue : '') + '</div>' +
+      '<div class="' + priceCls + '">' + priceTxt + '</div>';
+
+    head.append(cb, info);
+    wrap.appendChild(head);
+
+    /* --- body: one stepper per age group --- */
+    const body = document.createElement('div');
+    body.className = 'event-body';
+
+    bandsFor(ev).forEach(b => {
+      const unit = priceFor(ev, b.id);
+      const sub  = b.sub + (unit === null ? '' : ' · ' + kr(unit) + (unit ? ' each' : ''));
+      body.appendChild(stepper(b.label, sub, sel.counts[b.id], 0, 30, v => {
+        sel.counts[b.id] = v; renderEvents(); renderTotal();
+      }));
+    });
+
+    if (ev.askDiet) {
+      const diet = document.createElement('div');
+      diet.className = 'diet';
+      [['veg', 'Vegetarian'], ['nonveg', 'Non-vegetarian'], ['both', 'Mixed']].forEach(([v, l]) => {
+        const dl = document.createElement('label');
+        dl.className = sel.diet === v ? 'checked' : '';
+        const di = document.createElement('input');
+        di.type = 'radio'; di.name = 'diet-' + ev.id; di.checked = sel.diet === v;
+        di.addEventListener('change', () => { sel.diet = v; renderEvents(); });
+        dl.append(di, document.createTextNode(l));
+        diet.appendChild(dl);
+      });
+      body.appendChild(diet);
+    }
+
+    wrap.appendChild(body);
+    list.appendChild(wrap);
+  });
+}
+
+function stepper(label, sub, value, min, max, onChange) {
+  const row = document.createElement('div');
+  row.className = 'count-row';
+
+  const lab = document.createElement('div');
+  lab.className = 'count-label';
+  lab.innerHTML = label + (sub ? '<small>' + sub + '</small>' : '');
+
+  const box = document.createElement('div');
+  box.className = 'stepper';
+
+  const minus = document.createElement('button');
+  minus.type = 'button'; minus.textContent = '−'; minus.disabled = value <= min;
+  minus.setAttribute('aria-label', 'One fewer ' + label);
+  minus.addEventListener('click', () => onChange(Math.max(min, value - 1)));
+
+  const val = document.createElement('span');
+  val.className = 'val'; val.textContent = value;
+
+  const plus = document.createElement('button');
+  plus.type = 'button'; plus.textContent = '+'; plus.disabled = value >= max;
+  plus.setAttribute('aria-label', 'One more ' + label);
+  plus.addEventListener('click', () => onChange(Math.min(max, value + 1)));
+
+  box.append(minus, val, plus);
+  row.append(lab, box);
+  return row;
+}
+
+/* ---------- lines & totals ----------
+   A line's amount is a number, or null when the price is not yet known. */
+function peopleText(ev) {
+  const sel = state.events[ev.id];
+  return bandsFor(ev)
+    .filter(b => sel.counts[b.id] > 0)
+    .map(b => sel.counts[b.id] + ' × ' + b.short)
+    .join(', ');
+}
+
+function computeLines() {
+  const lines = [];
+
+  if (state.status === 'joining' && CONFIG.membership.enabled) {
+    lines.push({ label: CONFIG.membership.label, amount: CONFIG.membership.price });
+  }
+
+  CONFIG.events.forEach(ev => {
+    if (headcount(ev) === 0) return;
+    const sel = state.events[ev.id];
+    const amount = eventPriced(ev)
+      ? bandsFor(ev).reduce((s, b) => s + sel.counts[b.id] * (priceFor(ev, b.id) || 0), 0)
+      : null;
+    lines.push({ label: ev.name, detail: peopleText(ev), amount });
+  });
+
+  return lines;
+}
+
+function payableTotal(lines) {
+  return lines.reduce((s, l) => s + (l.amount || 0), 0);
+}
+function hasUnpriced(lines) {
+  return lines.some(l => l.amount === null);
+}
+
+function renderTotal() {
+  const lines = computeLines();
+  const box = $('total-box');
+
+  if (!lines.length) {
+    box.innerHTML = '<div class="total-line"><span>Nothing selected yet</span><span>—</span></div>';
+    return;
+  }
+
+  const total = payableTotal(lines);
+
+  let html = lines.map(l =>
+    '<div class="total-line"><span>' + l.label +
+    (l.detail ? ' <small>(' + l.detail + ')</small>' : '') + '</span><span>' +
+    (l.amount === null ? '<span class="tba">to be announced</span>'
+                       : (l.amount === 0 ? '—' : krn(l.amount))) +
+    '</span></div>'
+  ).join('');
+
+  if (total > 0) {
+    html += '<div class="total-line grand"><span>To pay now</span><span>' + krn(total) + '</span></div>';
+  }
+
+  if (hasUnpriced(lines)) {
+    html += '<p class="tba-note">Prices for some of these are not set yet. ' +
+            'Register now to reserve your place — we will contact you with the ' +
+            'amount and how to pay before the event.</p>';
+  }
+
+  box.innerHTML = html;
+}
+
+/* ---------- reference ---------- */
+function makeRef() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no I/O/0/1 — readable aloud
+  let s = '';
+  for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return CONFIG.refPrefix + '-' + s;
+}
+
+/* ---------- validation ---------- */
+function validate() {
+  let ok = true;
+  const name  = $('name').value.trim();
+  const email = $('email').value.trim();
+  const phone = $('phone').value.trim();
+
+  ['name', 'email', 'phone', 'status', 'events', 'consent']
+    .forEach(k => { $('err-' + k).textContent = ''; });
+
+  if (name.length < 2) { $('err-name').textContent = 'Please enter your name.'; ok = false; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    $('err-email').textContent = 'Please enter a valid email.'; ok = false;
+  }
+  if (phone.replace(/\D/g, '').length < 8) {
+    $('err-phone').textContent = 'Please enter a valid phone number.'; ok = false;
+  }
+  if (!state.status) { $('err-status').textContent = 'Please choose one.'; ok = false; }
+
+  const lines = computeLines();
+  if (!lines.length) {
+    $('err-events').textContent = 'Select at least one event, or join as a member.'; ok = false;
+  }
+  if (!$('consent').checked) {
+    $('err-consent').textContent = 'Please tick this to continue.'; ok = false;
+  }
+
+  return ok ? { name, email, phone, lines } : null;
+}
+
+/* ---------- submit ---------- */
+function showSummary() {
+  const v = validate();
+  if (!v) return;
+
+  const total = payableTotal(v.lines);
+
+  order = {
+    ref: makeRef(),
+    name: v.name, email: v.email, phone: v.phone,
+    status: state.status,
+    joiningMembership: state.status === 'joining',
+    events: CONFIG.events
+      .filter(ev => headcount(ev) > 0)
+      .map(ev => ({
+        id: ev.id,
+        name: ev.name,
+        counts: { ...state.events[ev.id].counts },
+        people: headcount(ev),
+        diet: ev.askDiet ? state.events[ev.id].diet : null,
+        priced: eventPriced(ev)
+      })),
+    lines: v.lines,
+    total,
+    awaitingPrices: hasUnpriced(v.lines),
+    placedAt: new Date().toISOString()
+  };
+
+  // Comment: under 60 chars, and no personal data.
+  order.comment = CONFIG.orgName.slice(0, 20) + ' ' + order.ref;
+
+  $('sum-box').innerHTML =
+    row('Name', order.name) + row('Email', order.email) + row('Phone', order.phone) +
+    row('Membership', { member: 'Existing member', joining: 'Joining now', guest: 'Non-member' }[order.status]) +
+    order.lines.map(l =>
+      row(l.label + (l.detail ? '<br><small style="color:var(--muted)">' + l.detail + '</small>' : ''),
+          l.amount === null ? '<span style="color:var(--muted);font-style:italic">to be announced</span>'
+                            : (l.amount === 0 ? '—' : krn(l.amount)))
+    ).join('');
+
+  $('s-ref').textContent = order.ref;
+
+  if (total > 0) {
+    /* something to pay now */
+    $('sum-title').textContent = 'Almost done';
+    $('sum-sub').textContent   = 'Check the details, then pay with MobilePay.';
+    $('ref-hint').textContent  = 'This reference travels with your payment so we can match it to your registration.';
+    $('s-total').textContent   = krn(total);
+    // href set before the user can tap it, so the tap is a direct click
+    // on a real link — that is what keeps the app switch working.
+    $('mp-link').href = buildPaymentLink(total, order.comment);
+    $('pay-block').style.display   = 'block';
+    $('nopay-block').style.display = 'none';
+  } else {
+    /* nothing payable yet */
+    $('sum-title').textContent = 'You are registered';
+    $('sum-sub').textContent   = 'Thanks — we have your details.';
+    $('ref-hint').textContent  = 'Keep this reference. Quote it if you contact us about your registration.';
+    $('nopay-text').innerHTML  =
+      '<strong>Nothing to pay right now</strong>' +
+      'Prices have not been set yet. We will email you the amount and how to ' +
+      'pay with MobilePay closer to the event.';
+    $('pay-block').style.display   = 'none';
+    $('nopay-block').style.display = 'block';
+  }
+
+  recordRegistration(order);
+
+  $('form-section').style.display = 'none';
+  $('summary').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+function row(k, v) {
+  return '<div class="sum-row"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>';
+}
+
+/* ---------- record BEFORE payment ----------
+   Registration and payment are separate. Without submitUrl set, nothing
+   is kept at all — and with no prices yet, there is no MobilePay comment
+   to fall back on either. */
+function recordRegistration(o) {
+  if (!CONFIG.submitUrl) {
+    console.warn('CONFIG.submitUrl is empty — this registration is NOT being saved.');
+    return;
+  }
+  // No Content-Type header on purpose. Setting application/json makes the
+  // browser send a CORS preflight (OPTIONS), which Google Apps Script does
+  // not answer, and the request fails. Without it the body goes as
+  // text/plain, the request stays "simple", no preflight happens, and
+  // Apps Script still reads the JSON from e.postData.contents.
+  fetch(CONFIG.submitUrl, {
+    method: 'POST',
+    body: JSON.stringify(o)
+  }).catch(err => console.error('Could not record registration:', err));
+}
+
+$('continue-btn').addEventListener('click', showSummary);
+$('back-btn').addEventListener('click', () => {
+  $('summary').style.display = 'none';
+  $('form-section').style.display = 'block';
+  window.scrollTo(0, 0);
+});
+
+/* ---------- boot ---------- */
+renderEvents();
+renderTotal();
+</script>
+</body>
+</html>
