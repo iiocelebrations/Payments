@@ -516,14 +516,18 @@ function renderEvents() {
       priceTxt = bandsFor(ev).map(b => b.short + ' ' + kr(priceFor(ev, b.id))).join(' · ');
     }
 
-    // Date and venue are both optional until they are confirmed.
-    const meta = [ev.date || '<span class="tba-inline">Date to be announced</span>'];
-    if (ev.venue) meta.push(ev.venue);
+    // Date and venue are both optional. Say so plainly rather than leaving
+    // a gap, so nobody assumes the details are hidden somewhere.
+    const tba  = t => '<span class="tba-inline">' + t + '</span>';
+    const meta = (!ev.date && !ev.venue)
+      ? tba('Date and venue to be announced')
+      : [ev.date  || tba('date to be announced'),
+         ev.venue || tba('venue to be announced')].join(' · ');
 
     const info = document.createElement('div');
     info.innerHTML =
       '<div class="event-name">' + ev.name + (ev.open ? '' : ' — closed') + '</div>' +
-      '<div class="event-meta">' + meta.join(' · ') + '</div>' +
+      '<div class="event-meta">' + meta + '</div>' +
       '<div class="' + priceCls + '">' + priceTxt + '</div>';
 
     head.append(cb, info);
