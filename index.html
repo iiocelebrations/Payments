@@ -259,6 +259,10 @@ const CONFIG = {
     enabled: true,
     label:   'Annual membership 2027',
 
+    // The calendar year this membership covers. Bump it every January,
+    // together with the label above.
+    year:    2027,
+
     /* Two ways to charge. Leave both null for "amount to be confirmed".
 
        ONE FLAT FEE for the whole household:
@@ -741,6 +745,10 @@ function showSummary() {
     name: v.name, email: v.email, phone: v.phone,
     status: state.status,
     joiningMembership: state.status === 'joining',
+    membershipYear: state.status === 'joining' ? CONFIG.membership.year : null,
+    membershipAmount: state.status === 'joining'
+      ? (v.lines.find(l => l.label === CONFIG.membership.label) || {}).amount
+      : null,
     household: state.status === 'joining' ? { ...state.household } : null,
     householdSize: state.status === 'joining' ? householdCount() : null,
     events: CONFIG.events
